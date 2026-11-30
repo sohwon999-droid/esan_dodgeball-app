@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0b1220">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="이산고 피구부">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%2314243b'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%23d64b55' stroke-width='10'/%3E%3Cpath d='M42 60c28 22 68 22 96 0M42 120c28-22 68-22 96 0' fill='none' stroke='%23e7bd69' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%EC%9D%B4%EC%82%B0%EA%B3%A0%20%ED%94%BC%EA%B5%AC%EB%B6%80%20%ED%8C%80%20%EB%A7%A4%EB%8B%88%EC%A7%80%EB%A8%BC%ED%8A%B8%22%2C%22short_name%22%3A%22%EC%9D%B4%EC%82%B0%EA%B3%A0%20%ED%94%BC%EA%B5%AC%EB%B6%80%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1220%22%2C%22theme_color%22%3A%22%230b1220%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data:image/svg+xml,%3Csvg%20xmlns%3D%27http://www.w3.org/2000/svg%27%20viewBox%3D%270%200%20192%20192%27%3E%3Crect%20width%3D%27192%27%20height%3D%27192%27%20rx%3D%2740%27%20fill%3D%27%2314243b%27/%3E%3Ccircle%20cx%3D%2796%27%20cy%3D%2796%27%20r%3D%2758%27%20fill%3D%27none%27%20stroke%3D%27%23d64b55%27%20stroke-width%3D%2711%27/%3E%3Cpath%20d%3D%27M44%2064c30%2024%2074%2024%20104%200M44%20128c30-24%2074-24%20104%200%27%20fill%3D%27none%27%20stroke%3D%27%23e7bd69%27%20stroke-width%3D%2710%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E%22%2C%22sizes%3D%22192x192%22%2C%22type%3D%22image/svg+xml%22%7D%5D%7D">
+    <meta property="og:title" content="이산고 피구부 팀 매니지먼트">
+    <meta property="og:description" content="일정 관리, 선수 명단, 경기 기록, 실시간 전술 게시판 및 상대팀 분석">
+    <title>이산고 피구부 · 팀 매니지먼트</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: #0b1220;
+            color: #f5f7fb;
+            overflow-x: hidden;
+        }
+        .court-surface {
+            background: radial-gradient(circle at center, #21464d 0%, #163137 100%);
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.45);
+        }
+        .player-marker {
+            touch-action: none;
+            user-select: none;
+            transition: transform 0.08s ease, box-shadow 0.15s ease;
+        }
+        .player-marker:active {
+            transform: scale(1.12);
+            z-index: 30;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .page-animate {
+            animation: fadeSlideUp 0.22s ease-out forwards;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen pb-24">
+
+    <!-- 상단 커스텀 토스트 알림 -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+        <div class="bg-[#1b2b43] border border-[#e7bd69] text-[#f5f7fb] px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 text-sm font-medium whitespace-nowrap">
+            <span class="w-2 h-2 rounded-full bg-[#e7bd69]"></span>
+            <span id="toast-msg">알림 메시지</span>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 로그인 / 회원가입 인증 오버레이 화면 -->
+    <!-- ========================================== -->
+    <div id="auth-screen" style="touch-action: manipulation;" class="fixed inset-0 z-[90] bg-[#0b1220] flex flex-col justify-center px-5 py-8 overflow-y-auto">
+        <div class="max-w-md w-full mx-auto space-y-5 relative z-[95]">
+            <div class="text-center space-y-1.5">
+                <div class="w-14 h-14 rounded-2xl bg-[#14243b] border border-[#d64b55] flex items-center justify-center mx-auto mb-3 shadow-lg pointer-events-none">
+                    <svg class="w-8 h-8 text-[#d64b55] pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="12" r="9" stroke="#d64b55" stroke-width="2" fill="none"/>
+                        <path d="M5.5 7.5C8.5 10.5 15.5 10.5 18.5 7.5M5.5 16.5C8.5 13.5 15.5 13.5 18.5 16.5" stroke="#e7bd69" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                    </svg>
+                </div>
+                <div class="text-[#e7bd69] text-xs font-bold tracking-[0.2em]">ESAN DODGEBALL</div>
+                <h1 class="text-2xl font-extrabold text-white">이산고 피구부</h1>
+                <p class="text-xs text-[#a9b6c9]">팀 매니지먼트 시스템 로그인</p>
+            </div>
+
+            <!-- 탭 전환 (로그인 / 신규 가입) -->
+            <div class="bg-[#14243b] p-1 rounded-2xl grid grid-cols-2 border border-[#30415b]">
+                <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-xs font-bold bg-[#d64b55] text-white transition cursor-pointer">로그인</button>
+                <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl text-xs font-bold text-[#a9b6c9] transition cursor-pointer">부원 / 관리자 등록</button>
+            </div>
+
+            <!-- 로그인 폼 -->
+            <div id="form-login" class="bg-[#17243a] border border-[#30415b] rounded-2xl p-5 space-y-3.5 shadow-xl">
+                <div>
+                    <label class="text-xs text-[#a9b6c9] block mb-1">아이디</label>
+                    <input id="login-id" type="text" placeholder="아이디를 입력하세요" class="w-full bg-[#0e192a] border border-[#52627b] rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-[#e7bd69]">
+                </div>
+                <div>
+                    <label class="text-xs text-[#a9b6c9] block mb-1">비밀번호</label>
+                    <input id="login-pw" type="password" placeholder="비밀번호를 입력하세요" class="w-full bg-[#0e192a] border border-[#52627b] rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-[#e7bd69]">
+                </div>
+                <button type="button" onclick="handleLogin()" class="w-full bg-[#d64b55] hover:bg-[#c03e47] active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-sm transition shadow-md mt-2 cursor-pointer">
+                    입장하기
+                </button>
+            </div>
+
+            <!-- 회원가입 폼 -->
+            <div id="form-register" class="hidden bg-[#17243a] border border-[#30415b] rounded-2xl p-5 space-y-3 shadow-xl">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="text-xs text-[#a9b6c9] block mb-1">이름 *</label>
+                        <input id="reg-name" type="text" placeholder="홍길동" class="w-full bg-[#0e192a] border border-[#52627b] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#e7bd69]">
+                    </div>
+                    <div>
+                        <label class="text-xs text-[#a9b6c9] block mb-1">생년월일 *</label>
+                        <input id="reg-birth" type="date" class="w-full bg-[#0e192a] border border-[#52627b] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#e7bd69]">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs text-[#a9b6c9] block mb-1">아이디 *</label>
+                    <input id="reg-id" type="text" placeholder="사용할 아이디" class="w-full bg-[#0e192a] border border-[#52627b] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#e7bd69]">
+                </div>
+                <div>
+                    <label class="text-xs text-[#a9b6c9] block mb-1">비밀번호 *</label>
+                    <input id="reg-pw" type="password" placeholder="비밀번호 설정" class="w-full bg-[#0e192a] border border-[#52627b] rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#e7bd69]">
+                </div>
+                <div>
+                    <label class="text-xs text-[#e7bd69] block mb-1">초기 관리자 코드 (선택)</label>
+                    <input id="reg-admin-code" type="password" autocomplete="off" placeholder="관리자 가입 시 코드 입력" class="w-full bg-[#0e192a] border border-[#52627b] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#a9b6c9]/50 focus:outline-none focus:border-[#e7bd69]">
+                </div>
+                <button type="button" onclick="handleRegister()" class="w-full bg-[#e7bd69] hover:bg-[#d8ae58] active:scale-[0.99] text-[#0b1220] font-extrabold py-3.5 rounded-xl text-sm transition shadow-md mt-1 cursor-pointer">
+                    등록 완료 및 로그인
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 상단 헤더 -->
+    <header class="bg-[#14243b] border-b-2 border-[#d64b55] px-5 py-4 sticky top-0 z-30 shadow-lg">
+        <div class="max-w-2xl mx-auto flex justify-between items-center">
+            <div>
+                <div class="text-[#e7bd69] text-xs font-bold tracking-[0.2em]">ESAN DODGEBALL</div>
+                <h1 class="text-2xl font-extrabold tracking-tight mt-0.5 text-white">이산고 피구부</h1>
+                <div class="flex items-center gap-2 mt-1">
+                    <span id="header-user-info" class="text-xs text-[#a9b6c9]">로그인 필요</span>
+                    <span id="header-role-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#1b2b43] text-[#e7bd69] border border-[#344762]">부원</span>
+                </div>
+            </div>
+            <button onclick="handleLogout()" class="px-3 py-2 rounded-xl bg-[#1b2b43] hover:bg-[#243856] border border-[#344762] text-xs text-[#a9b6c9] hover:text-white transition">
+                로그아웃
+            </button>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="max-w-2xl mx-auto px-4 pt-5">
+
+        <!-- 1. 홈 화면 -->
+        <section id="page-home" class="page active page-animate space-y-5">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold text-white">오늘도 함께 승리하자!</h2>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-[#d64b55]/20 text-[#ff858d] border border-[#d64b55]/40 font-semibold">SEASON 2026</span>
+            </div>
+
+            <!-- 다가오는 경기 카드 -->
+            <div class="bg-gradient-to-br from-[#17243a] to-[#1d2e4a] border border-[#30415b] rounded-2xl p-5 shadow-md relative overflow-hidden">
+                <div class="text-[#e7bd69] text-xs font-bold tracking-wider mb-1">NEXT MATCH</div>
+                <h3 id="home-next-title" class="text-lg font-bold text-white">다가오는 친선 경기</h3>
+                <p id="home-next-desc" class="text-sm text-[#a9b6c9] mt-1">일정 관리 메뉴에서 다음 경기나 훈련 일정을 등록해 보세요.</p>
+                <div class="mt-4 flex gap-2">
+                    <button onclick="navigate('schedule')" class="text-xs font-bold bg-[#d64b55] hover:bg-[#c03e47] text-white px-3.5 py-2 rounded-xl transition">
+                        일정 등록하기
+                    </button>
+                    <button onclick="navigate('tactics')" class="text-xs font-bold bg-[#1b2b43] hover:bg-[#243856] text-[#e7bd69] border border-[#344762] px-3.5 py-2 rounded-xl transition">
+                        전술 보드 열기
+                    </button>
+                </div>
+            </div>
+
+            <!-- 요약 통계 2열 그리드 -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-4">
+                    <div class="text-xs text-[#a9b6c9]">재학 등록 선수</div>
+                    <div id="stat-players" class="text-2xl font-extrabold text-white mt-1.5">6명</div>
+                </div>
+                <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-4">
+                    <div class="text-xs text-[#a9b6c9]">등록된 일정</div>
+                    <div id="stat-schedules" class="text-2xl font-extrabold text-white mt-1.5">0건</div>
+                </div>
+            </div>
+
+            <!-- 빠른 메뉴 2열 타일 -->
+            <div>
+                <h3 class="text-base font-bold text-white mb-3">빠른 메뉴</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="navigate('schedule')" class="bg-[#1b2b43] hover:bg-[#223552] active:scale-[0.98] border border-[#344762] rounded-2xl p-4 text-left transition min-h-[96px] flex flex-col justify-between">
+                        <span class="text-[#e7bd69] text-xl">▦</span>
+                        <div>
+                            <div class="font-bold text-white text-base">일정 관리</div>
+                            <div class="text-xs text-[#a9b6c9] mt-0.5">친선·대회·훈련</div>
+                        </div>
+                    </button>
+                    <button onclick="navigate('players')" class="bg-[#1b2b43] hover:bg-[#223552] active:scale-[0.98] border border-[#344762] rounded-2xl p-4 text-left transition min-h-[96px] flex flex-col justify-between">
+                        <span class="text-[#e7bd69] text-xl">♙</span>
+                        <div>
+                            <div class="font-bold text-white text-base">선수 명단</div>
+                            <div class="text-xs text-[#a9b6c9] mt-0.5">포지션 및 인원</div>
+                        </div>
+                    </button>
+                    <button onclick="navigate('records')" class="bg-[#1b2b43] hover:bg-[#223552] active:scale-[0.98] border border-[#344762] rounded-2xl p-4 text-left transition min-h-[96px] flex flex-col justify-between">
+                        <span class="text-[#e7bd69] text-xl">▤</span>
+                        <div>
+                            <div class="font-bold text-white text-base">경기 기록</div>
+                            <div class="text-xs text-[#a9b6c9] mt-0.5">팀/개인 성공률</div>
+                        </div>
+                    </button>
+                    <button onclick="navigate('tactics')" class="bg-[#1b2b43] hover:bg-[#223552] active:scale-[0.98] border border-[#344762] rounded-2xl p-4 text-left transition min-h-[96px] flex flex-col justify-between">
+                        <span class="text-[#e7bd69] text-xl">◎</span>
+                        <div>
+                            <div class="font-bold text-white text-base">전술 게시판</div>
+                            <div class="text-xs text-[#a9b6c9] mt-0.5">포메이션·패스선</div>
+                        </div>
+                    </button>
+                    <button onclick="navigate('scout')" class="bg-[#1b2b43] hover:bg-[#223552] active:scale-[0.98] border border-[#344762] rounded-2xl p-4 text-left transition min-h-[96px] flex flex-col justify-between">
+                        <span class="text-[#e7bd69] text-xl">⌕</span>
+                        <div>
+                            <div class="font-bold text-white text-base">상대팀 분석</div>
+                            <div class="text-xs text-[#a9b6c9] mt-0.5">전력 및 약점 메모</div>
+                        </div>
+                    </button>
+                    <button onclick="navigate('admin')" class="bg-[#1b2b43] hover:bg-[#223552] active:scale-[0.98] border border-[#344762] rounded-2xl p-4 text-left transition min-h-[96px] flex flex-col justify-between">
+                        <span class="text-[#e7bd69] text-xl">⚙</span>
+                        <div>
+                            <div class="font-bold text-white text-base">관리자</div>
+                            <div class="text-xs text-[#a9b6c9] mt-0.5">권한·졸업생 관리</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 일정 관리 -->
+        <section id="page-schedule" class="page hidden page-animate space-y-4">
+            <h2 class="text-xl font-bold text-white">일정 관리</h2>
+
+            <!-- 새 일정 입력 폼 -->
+            <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-4 space-y-3">
+                <h3 class="text-sm font-bold text-[#e7bd69]">새 일정 등록</h3>
+                <div class="grid grid-cols-3 gap-2">
+                    <select id="sched-type" class="col-span-1 bg-[#0e192a] border border-[#52627b] rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-[#e7bd69]">
+                        <option value="친선 경기">친선 경기</option>
+                        <option value="대회 일정">대회 일정</option>
+                        <option value="훈련 일정">훈련 일정</option>
+                    </select>
+                    <input id="sched-date" type="date" class="col-span-2 bg-[#0e192a] border border-[#52627b] rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-[#e7bd69]">
+                </div>
+                <input id="sched-text" type="text" placeholder="내용 입력 (예: 한빛고 연습경기 / 수비 포메이션 훈련)" class="w-full bg-[#0e192a] border border-[#52627b] rounded-xl px-3.5 py-3 text-sm text-white placeholder-[#a9b6c9]/60 focus:outline-none focus:border-[#e7bd69]">
+                <button onclick="addSchedule()" class="w-full bg-[#d64b55] hover:bg-[#c03e47] text-white font-bold py-3 rounded-xl text-sm transition shadow">
+                    일정 추가하기
+                </button>
+            </div>
+
+            <!-- 카테고리별 일정 카드 -->
+            <div class="space-y-3">
+                <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-4">
+                    <h3 class="font-bold text-white mb-2 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-[#d64b55]"></span>친선 경기
+                    </h3>
+                    <div id="list-friendly" class="space-y-2 text-sm text-[#a9b6c9]">등록된 일정이 없습니다.</div>
+                </div>
+                <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-4">
+                    <h3 class="font-bold text-white mb-2 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-[#e7bd69]"></span>대회 일정
+                    </h3>
+                    <div id="list-tournament" class="space-y-2 text-sm text-[#a9b6c9]">등록된 일정이 없습니다.</div>
+                </div>
+                <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-4">
+                    <h3 class="font-bold text-white mb-2 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>훈련 일정
+                    </h3>
+                    <div id="list-training" class="space-y-2 text-sm text-[#a9b6c9]">등록된 일정이 없습니다.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 선수 명단 -->
+        <section id="page-players" class="page hidden page-animate space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-white">선수 명단</h2>
+                    <p class="text-xs text-[#a9b6c9] mt-0.5">부원 포지션 및 재학/졸업 상태를 관리합니다.</p>
+                </div>
+                <span id="player-badge" class="bg-[#1b2b43] border border-[#344762] text-[#e7bd69] text-xs font-bold px-3 py-1.5 rounded-xl">재학 6명</span>
+            </div>
+
+            <!-- 선수 빠른 추가 -->
+            <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-4 space-y-2.5">
+                <div class="grid grid-cols-3 gap-2">
+                    <input id="player-name" type="text" placeholder="선수 또는 매니저 이름" class="col-span-2 bg-[#0e192a] border border-[#52627b] rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#e7bd69]">
+                    <select id="player-pos" class="col-span-1 bg-[#0e192a] border border-[#52627b] rounded-xl px-2.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#e7bd69]">
+                        <option value="내야 공격">내야 공격</option>
+                        <option value="내야 수비">내야 수비</option>
+                        <option value="외야 원거리">외야 원거리</option>
+                        <option value="올라운더">올라운더</option>
+                        <option value="매니저">매니저</option>
+                    </select>
+                </div>
+                <button onclick="addPlayer()" class="w-full bg-[#1b2b43] hover:bg-[#243958] border border-[#344762] text-[#e7bd69] font-bold py-2.5 rounded-xl text-sm transition">
+                    + 명단 등록 (선수/매니저)
+                </button>
+            </div>
+
+            <!-- 선수 리스트 -->
+            <div id="player-list" class="bg-[#17243a] border border-[#30415b] rounded-2xl divide-y divide-[#34415a] overflow-hidden">
+            </div>
+        </section>
+
+        <!-- 4. 경기 기록 (경기별 팀 성공률 기입 + 개인별 성공률 통계) -->
+        <section id="page-records" class="page hidden page-animate space-y-4">
+            <h2 class="text-xl font-bold text-white">경기 기록 및 개인 통계</h2>
+
+            <!-- 팀 평균 성공률 요약 -->
+            <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-5 space-y-4">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-white">우리팀 누적 성공률 (자동 집계)</h3>
+                    <span id="rec-match-count" class="text-xs text-[#e7bd69]">총 0경기 누적</span>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-sm mb-1.5">
+                        <span class="text-[#a9b6c9]">패스 성공률</span>
+                        <span id="avg-pass" class="font-bold text-white">0% (0/0)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-[#0e192a] rounded-full overflow-hidden">
+                        <div id="bar-pass" class="h-full bg-[#e7bd69] rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-sm mb-1.5">
+                        <span class="text-[#a9b6c9]">공격 성공률</span>
+                        <span id="avg-attack" class="font-bold text-white">0% (0/0)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-[#0e192a] rounded-full overflow-hidden">
+                        <div id="bar-attack" class="h-full bg-[#d64b55] rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-sm mb-1.5">
+                        <span class="text-[#a9b6c9]">수비 성공률</span>
+                        <span id="avg-defense" class="font-bold text-white">0% (0/0)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-[#0e192a] rounded-full overflow-hidden">
+                        <div id="bar-defense" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- 누적 횟수 및 자동 기록 히스토리 -->
+                <div id="cumulative-summary-box" class="bg-[#0e192a] border border-[#344762] rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-[#e7bd69]">누적 패스·공격·수비 횟수</span>
+                        <span id="cum-total-counts" class="text-xs text-[#a9b6c9]">패스 0/0 · 공격 0/0 · 수비 0/0</span>
+                    </div>
+                    <div class="border-t border-[#30415b]/60 pt-2">
+                        <div class="text-[11px] font-bold text-white mb-1.5">누적 반영 자동 기록 (언제 · 어디 경기)</div>
+                        <div id="cumulative-log-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1 text-xs">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 경기별 우리팀 패스/공격/수비 기록 기입 폼 (횟수 입력 시 % 자동 계산 + 누적 자동 기록) -->
+            <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-[#e7bd69] text-sm">경기별 팀 기록 기입 (횟수 → % 자동 계산)</h3>
+                    <span class="text-[11px] text-[#a9b6c9]">저장 시 누적 자동 기록</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <input id="rec-opponent" type="text" placeholder="상대팀명 (예: 중앙고)" class="sm:col-span-1 bg-[#0e192a] border border-[#52627b] rounded-xl px-3 py-2.5 text-sm text-white">
+                    <input id="rec-venue" type="text" placeholder="경기 장소/대회 (예: 이산고 체육관)" class="sm:col-span-1 bg-[#0e192a] border border-[#52627b] rounded-xl px-3 py-2.5 text-sm text-white">
+                    <input id="rec-score" type="text" placeholder="스코어 (예: 2:1 승)" class="sm:col-span-1 bg-[#0e192a] border border-[#52627b] rounded-xl px-3 py-2.5 text-sm text-white">
+                </div>
+
+                <!-- 패스 성공 / 시도 횟수 -->
+                <div class="bg-[#0e192a]/80 border border-[#30415b] rounded-xl p-3 space-y-1.5">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="font-bold text-[#e7bd69]">패스 기록 (성공 / 시도)</span>
+                        <span id="calc-pass-preview" class="font-extrabold text-white">0%</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="rec-pass-ok" oninput="updateLiveRecordCalc()" type="number" min="0" placeholder="패스 성공 횟수" class="w-full bg-[#17243a] border border-[#52627b] rounded-lg px-3 py-2 text-sm text-white">
+                        <input id="rec-pass-try" oninput="updateLiveRecordCalc()" type="number" min="0" placeholder="패스 시도 횟수" class="w-full bg-[#17243a] border border-[#52627b] rounded-lg px-3 py-2 text-sm text-white">
+                    </div>
+                </div>
+
+                <!-- 공격 성공 / 시도 횟수 -->
+                <div class="bg-[#0e192a]/80 border border-[#30415b] rounded-xl p-3 space-y-1.5">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="font-bold text-[#d64b55]">공격 기록 (성공 / 시도)</span>
+                        <span id="calc-attack-preview" class="font-extrabold text-white">0%</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="rec-attack-ok" oninput="updateLiveRecordCalc()" type="number" min="0" placeholder="공격 성공 횟수" class="w-full bg-[#17243a] border border-[#52627b] rounded-lg px-3 py-2 text-sm text-white">
+                        <input id="rec-attack-try" oninput="updateLiveRecordCalc()" type="number" min="0" placeholder="공격 시도 횟수" class="w-full bg-[#17243a] border border-[#52627b] rounded-lg px-3 py-2 text-sm text-white">
+                    </div>
+                </div>
+
+                <!-- 수비 성공 / 시도 횟수 -->
+                <div class="bg-[#0e192a]/80 border border-[#30415b] rounded-xl p-3 space-y-1.5">
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="font-bold text-emerald-400">수비 기록 (성공 / 시도)</span>
+                        <span id="calc-defense-preview" class="font-extrabold text-white">0%</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="rec-defense-ok" oninput="updateLiveRecordCalc()" type="number" min="0" placeholder="수비 성공 횟수" class="w-full bg-[#17243a] border border-[#52627b] rounded-lg px-3 py-2 text-sm text-white">
+                        <input id="rec-defense-try" oninput="updateLiveRecordCalc()" type="number" min="0" placeholder="수비 시도 횟수" class="w-full bg-[#17243a] border border-[#52627b] rounded-lg px-3 py-2 text-sm text-white">
+                    </div>
+                </div>
+
+                <button onclick="addRecord()" class="w-full bg-[#d64b55] hover:bg-[#c03e47] text-white font-bold py-3 rounded-xl text-sm transition">경기 기록 저장 및 누적 반영</button>
+
+                <!-- 경기별 기입 내역 리스트 -->
+                <div id="record-list" class="space-y-2 pt-2 text-sm"></div>
+            </div>
+
+            <!-- 개인별 패스 / 공격 / 수비 성공률 조회 및 수정 -->
+            <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-white text-base">개인별 성공률 조회</h3>
+                        <p class="text-[11px] text-[#a9b6c9] mt-0.5">졸업생 기록은 졸업생 본인만 열람할 수 있습니다.</p>
+                    </div>
+                    <select id="player-filter" onchange="renderAll()" class="bg-[#0e192a] border border-[#344762] text-xs text-white rounded-xl px-2.5 py-1.5">
+                        <option value="all">전체 보기</option>
+                        <option value="active">재학생만</option>
+                        <option value="graduated">졸업생만</option>
+                    </select>
+                </div>
+
+                <!-- 개인 수치 업데이트 패널 (관리자 전용) -->
+                <div id="individual-edit-box" class="bg-[#0e192a] border border-[#344762] rounded-xl p-3 space-y-2">
+                    <div class="text-xs font-bold text-[#e7bd69]">개인 기록 기입 / 수정 (관리자 전용)</div>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <select id="stat-player-select" class="col-span-4 bg-[#17243a] border border-[#52627b] rounded-lg px-2.5 py-2 text-xs text-white"></select>
+                        <input id="stat-p-pass" type="number" min="0" max="100" placeholder="패스%" class="bg-[#17243a] border border-[#52627b] rounded-lg px-2 py-1.5 text-xs text-white">
+                        <input id="stat-p-attack" type="number" min="0" max="100" placeholder="공격%" class="bg-[#17243a] border border-[#52627b] rounded-lg px-2 py-1.5 text-xs text-white">
+                        <input id="stat-p-defense" type="number" min="0" max="100" placeholder="수비%" class="bg-[#17243a] border border-[#52627b] rounded-lg px-2 py-1.5 text-xs text-white">
+                        <button onclick="updatePlayerStats()" class="bg-[#e7bd69] text-[#0b1220] font-bold rounded-lg text-xs py-1.5">반영</button>
+                    </div>
+                </div>
+
+                <div id="individual-stats-list" class="space-y-2.5">
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 전술 게시판 -->
+        <section id="page-tactics" class="page hidden page-animate space-y-3.5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-white">전술 게시판</h2>
+                    <p class="text-xs text-[#a9b6c9] mt-0.5">마커를 드래그해 배치하고, 인원 및 나만의 전술을 추가하세요.</p>
+                </div>
+                <span id="marker-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#1b2b43] border border-[#344762] text-[#e7bd69]">
+                    인원 6명
+                </span>
+            </div>
+
+            <!-- 저장된 전술 프리셋 바 -->
+            <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-[#e7bd69]">전술 프리셋 선택</span>
+                    <button onclick="openSaveTacticBox()" class="text-xs font-bold text-white bg-[#d64b55] hover:bg-[#c03e47] px-2.5 py-1 rounded-lg transition">
+                        + 현재 배치 전술 저장
+                    </button>
+                </div>
+
+                <div id="save-tactic-box" class="hidden pt-1 flex gap-2">
+                    <input id="new-tactic-name" type="text" placeholder="전술 이름 (예: 외야 L자 역습)" class="flex-1 bg-[#0e192a] border border-[#52627b] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#e7bd69]">
+                    <button onclick="saveCurrentTactic()" class="bg-[#e7bd69] text-[#0b1220] font-bold px-3.5 py-2 rounded-xl text-xs whitespace-nowrap">저장</button>
+                    <button onclick="closeSaveTacticBox()" class="bg-[#1b2b43] text-[#a9b6c9] px-2.5 py-2 rounded-xl text-xs">취소</button>
+                </div>
+
+                <div id="tactic-preset-list" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                </div>
+            </div>
+
+            <!-- 인원 추가/제거 및 드로잉 도구 컨트롤 바 -->
+            <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-2.5 space-y-2">
+                <div class="flex gap-2 items-center">
+                    <input id="tactic-custom-label" type="text" maxlength="10" placeholder="마커 이름 직접 입력 (미입력 시 자동 번호)" class="flex-1 bg-[#0e192a] border border-[#52627b] rounded-xl px-3 py-1.5 text-xs text-white placeholder-[#a9b6c9]/60 focus:outline-none focus:border-[#e7bd69]">
+                    <button type="button" onclick="renameSelectedOrLastMarker()" class="px-2.5 py-1.5 rounded-xl bg-[#0e192a] border border-[#344762] text-[#e7bd69] text-xs font-bold whitespace-nowrap">
+                        이름 변경
+                    </button>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="addTacticMarker('home')" class="px-2.5 py-1.5 rounded-xl bg-[#d64b55] hover:bg-[#c03e47] text-white text-xs font-bold flex items-center gap-1 transition">
+                            <span>+</span>우리팀
+                        </button>
+                        <button type="button" onclick="removeLastTeamMarker('home')" class="px-2.5 py-1.5 rounded-xl bg-[#1b2b43] border border-[#d64b55]/60 text-[#ff9aa1] hover:text-white text-xs font-semibold transition">
+                            우리팀 -
+                        </button>
+                        <button type="button" onclick="addTacticMarker('away')" class="px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-1 transition">
+                            <span>+</span>상대팀
+                        </button>
+                        <button type="button" onclick="removeLastTeamMarker('away')" class="px-2.5 py-1.5 rounded-xl bg-[#1b2b43] border border-sky-500/60 text-sky-300 hover:text-white text-xs font-semibold transition">
+                            상대팀 -
+                        </button>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button type="button" id="btn-draw-mode" onclick="toggleDrawMode()" class="px-3 py-1.5 rounded-xl bg-[#1b2b43] border border-[#344762] text-xs font-bold text-[#e7bd69] transition">
+                            ✎ 패스선 그리기
+                        </button>
+                        <button type="button" onclick="clearCanvas()" class="px-2.5 py-1.5 rounded-xl bg-[#0e192a] border border-[#344762] text-xs text-[#a9b6c9] hover:text-white transition">
+                            선 지우기
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 피구 코트 보드 -->
+            <div id="court" class="court-surface relative w-full h-[360px] rounded-2xl border-2 border-[#8ba5a5] overflow-hidden select-none">
+                <div class="absolute inset-x-3 top-3 flex justify-between text-[10px] font-bold tracking-wider text-white/50 pointer-events-none">
+                    <span>OUR TEAM (이산고)</span>
+                    <span>OPPONENT (상대팀)</span>
+                </div>
+                <div class="absolute inset-y-4 left-[14%] right-[14%] border-2 border-white/35 rounded-lg pointer-events-none"></div>
+                <div class="absolute top-4 bottom-4 left-1/2 w-0.5 bg-white/45 -translate-x-1/2 pointer-events-none"></div>
+                <div class="absolute top-1/2 left-1/2 w-16 h-16 border-2 border-white/30 rounded-full -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+
+                <!-- 드래그하여 놓으면 개별 삭제되는 휴지통 영역 -->
+                <div id="tactic-trash-zone" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full bg-[#d64b55]/90 border-2 border-white text-white text-xs font-extrabold shadow-2xl flex items-center gap-1.5 pointer-events-none transition-transform duration-150">
+                    <span>🗑️</span>
+                    <span>여기로 드래그해서 삭제</span>
+                </div>
+
+                <canvas id="tactic-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+                <div id="marker-container" class="absolute inset-0 z-20"></div>
+            </div>
+            <p class="text-[11px] text-[#a9b6c9] text-center">※ 개별 선수를 지우려면 마커를 아래쪽 휴지통 영역으로 드래그해 놓으세요.</p>
+        </section>
+
+        <!-- 6. 상대팀 전력 분석 -->
+        <section id="page-scout" class="page hidden page-animate space-y-4">
+            <h2 class="text-xl font-bold text-white">상대팀 전력 분석</h2>
+            <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-4 space-y-3">
+                <input id="scout-team" type="text" placeholder="분석 대상 학교명 (예: OO고등학교 피구부)" class="w-full bg-[#0e192a] border border-[#52627b] rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none focus:border-[#e7bd69]">
+                <textarea id="scout-note" rows="4" placeholder="상대팀 에이스 번호, 주력 패스 루트, 수비 약점 등을 자유롭게 기록하세요." class="w-full bg-[#0e192a] border border-[#52627b] rounded-xl p-3.5 text-sm text-white focus:outline-none focus:border-[#e7bd69]"></textarea>
+                <button onclick="addScout()" class="w-full bg-[#d64b55] hover:bg-[#c03e47] text-white font-bold py-3 rounded-xl text-sm transition">
+                    분석 리포트 저장
+                </button>
+            </div>
+
+            <div id="scout-list" class="space-y-3">
+            </div>
+        </section>
+
+        <!-- 7. 관리자 메뉴 -->
+        <section id="page-admin" class="page hidden page-animate space-y-4">
+            <h2 class="text-xl font-bold text-white">관리자 및 권한 설정</h2>
+            <p class="text-xs text-[#a9b6c9]">관리자 권한 지정 및 졸업생 기록 열람 권한을 제어합니다.</p>
+
+            <!-- 가입 회원 권한 지정 -->
+            <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-4 space-y-3">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-[#e7bd69] text-sm">가입 회원 권한 관리</h3>
+                </div>
+                <div id="admin-user-list" class="space-y-2">
+                </div>
+            </div>
+
+            <!-- 선수 재학 / 졸업 상태 전환 -->
+            <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-4 space-y-3">
+                <h3 class="font-bold text-white text-sm">졸업 선수 보관함 및 상태 전환</h3>
+                <p class="text-xs text-[#a9b6c9]">졸업 처리된 선수의 기록은 본인만 열람할 수 있으며 관리자도 열람할 수 없습니다.</p>
+                <div id="admin-player-status-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                </div>
+            </div>
+
+            <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-4 flex justify-between items-center">
+                <div>
+                    <div class="font-bold text-white text-sm">전술 및 분석 내용 복사</div>
+                    <div class="text-xs text-[#a9b6c9] mt-0.5">카톡방 공유용 텍스트 요약 복사</div>
+                </div>
+                <button onclick="copySummary()" class="bg-[#1b2b43] border border-[#344762] text-[#e7bd69] text-xs font-bold px-3 py-2 rounded-xl">복사</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 하단 내비게이션 바 -->
+    <nav class="fixed bottom-0 inset-x-0 bg-[#111c2e]/95 backdrop-blur-md border-t border-[#34415a] z-40">
+        <div class="max-w-2xl mx-auto flex justify-around py-2">
+            <button data-tab="home" onclick="navigate('home')" class="nav-btn active flex flex-col items-center justify-center py-1 px-3 text-[#e7bd69] transition">
+                <span class="text-lg leading-none mb-1">⌂</span>
+                <span class="text-[11px] font-bold">홈</span>
+            </button>
+            <button data-tab="schedule" onclick="navigate('schedule')" class="nav-btn flex flex-col items-center justify-center py-1 px-3 text-[#a9b6c9] transition">
+                <span class="text-lg leading-none mb-1">▦</span>
+                <span class="text-[11px] font-medium">일정</span>
+            </button>
+            <button data-tab="players" onclick="navigate('players')" class="nav-btn flex flex-col items-center justify-center py-1 px-3 text-[#a9b6c9] transition">
+                <span class="text-lg leading-none mb-1">♙</span>
+                <span class="text-[11px] font-medium">선수</span>
+            </button>
+            <button data-tab="tactics" onclick="navigate('tactics')" class="nav-btn flex flex-col items-center justify-center py-1 px-3 text-[#a9b6c9] transition">
+                <span class="text-lg leading-none mb-1">◎</span>
+                <span class="text-[11px] font-medium">전술</span>
+            </button>
+            <button data-tab="admin" onclick="navigate('admin')" class="nav-btn flex flex-col items-center justify-center py-1 px-3 text-[#a9b6c9] transition">
+                <span class="text-lg leading-none mb-1">☰</span>
+                <span class="text-[11px] font-medium">관리</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // 초기 관리자 가입 코드 (화면에는 비노출)
+        const INITIAL_ADMIN_CODE = ['e', 's', 'a', 'n', '2', '0', '2', '6'].join('');
+
+        // 기본 전술 프리셋 정의
+        const DEFAULT_TACTICS = [
+            {
+                id: 'preset_basic',
+                name: '기본 수비진형',
+                builtin: true,
+                markers: [
+                    { id: 'm1', label: '우리 1', team: 'home', x: 22, y: 20 },
+                    { id: 'm2', label: '우리 2', team: 'home', x: 34, y: 46 },
+                    { id: 'm3', label: '우리 3', team: 'home', x: 22, y: 74 },
+                    { id: 'm4', label: '외야 4', team: 'home', x: 86, y: 25 },
+                    { id: 'm5', label: '외야 5', team: 'home', x: 86, y: 70 },
+                    { id: 'm6', label: '상대 1', team: 'away', x: 62, y: 46 }
+                ],
+                drawing: null
+            },
+            {
+                id: 'preset_outfield',
+                name: '외야 삼각 압박',
+                builtin: true,
+                markers: [
+                    { id: 'm1', label: '우리 1', team: 'home', x: 18, y: 46 },
+                    { id: 'm2', label: '우리 2', team: 'home', x: 40, y: 28 },
+                    { id: 'm3', label: '우리 3', team: 'home', x: 40, y: 66 },
+                    { id: 'm4', label: '외야 4', team: 'home', x: 54, y: 8 },
+                    { id: 'm5', label: '외야 5', team: 'home', x: 88, y: 46 },
+                    { id: 'm6', label: '외야 6', team: 'home', x: 54, y: 85 }
+                ],
+                drawing: null
+            },
+            {
+                id: 'preset_counter',
+                name: '중앙 속공 전환',
+                builtin: true,
+                markers: [
+                    { id: 'm1', label: '에이스', team: 'home', x: 42, y: 46 },
+                    { id: 'm2', label: '지원 2', team: 'home', x: 26, y: 24 },
+                    { id: 'm3', label: '지원 3', team: 'home', x: 26, y: 70 },
+                    { id: 'm4', label: '외야 4', team: 'home', x: 86, y: 34 },
+                    { id: 'm5', label: '외야 5', team: 'home', x: 86, y: 60 },
+                    { id: 'm6', label: '상대 1', team: 'away', x: 64, y: 30 },
+                    { id: 'm7', label: '상대 2', team: 'away', x: 64, y: 65 }
+                ],
+                drawing: null
+            }
+        ];
+
+        // 초기 상태 데이터
+        const defaultState = {
+            users: [],
+            currentUser: null,
+            schedules: [],
+            players: [],
+            records: [],
+            cumulativeLogs: [],
+            scouts: [],
+            customTactics: [],
+            activeTacticId: 'preset_basic',
+            currentMarkers: JSON.parse(JSON.stringify(DEFAULT_TACTICS[0].markers))
+        };
+
+        let appState = JSON.parse(localStorage.getItem('esan_dodgeball_v5')) || defaultState;
+        let isApplyingRemoteState = false;
+        let cloudSyncReady = false;
+        let syncTimer = null;
+
+        function mergeRemoteState(remoteData) {
+            if (!remoteData || typeof remoteData !== 'object') return;
+            const localSessionUser = appState.currentUser;
+            appState = {
+                ...defaultState,
+                ...remoteData,
+                users: Array.isArray(remoteData.users) && remoteData.users.length > 0 ? remoteData.users : defaultState.users,
+                players: Array.isArray(remoteData.players) ? remoteData.players : defaultState.players,
+                schedules: Array.isArray(remoteData.schedules) ? remoteData.schedules : [],
+                records: Array.isArray(remoteData.records) ? remoteData.records : [],
+                cumulativeLogs: Array.isArray(remoteData.cumulativeLogs) ? remoteData.cumulativeLogs : [],
+                scouts: Array.isArray(remoteData.scouts) ? remoteData.scouts : [],
+                customTactics: Array.isArray(remoteData.customTactics) ? remoteData.customTactics : [],
+                currentMarkers: Array.isArray(remoteData.currentMarkers) ? remoteData.currentMarkers : JSON.parse(JSON.stringify(DEFAULT_TACTICS[0].markers)),
+                // 각 기기의 로그인 세션은 유지하되 최신 회원 권한은 반영
+                currentUser: localSessionUser
+                    ? ((Array.isArray(remoteData.users) && remoteData.users.find(u => u.id === localSessionUser.id)) || localSessionUser)
+                    : null
+            };
+            localStorage.setItem('esan_dodgeball_v5', JSON.stringify(appState));
+        }
+
+        function saveState(options = {}) {
+            const skipCloud = Boolean(options.skipCloud);
+            const silent = Boolean(options.silent);
+            try {
+                localStorage.setItem('esan_dodgeball_v5', JSON.stringify(appState));
+            } catch (err) {
+                console.error('Local storage save error:', err);
+            }
+            renderAll();
+
+            if (!skipCloud && !isApplyingRemoteState && typeof window.__pushTeamStateToCloud === 'function') {
+                clearTimeout(syncTimer);
+                syncTimer = setTimeout(() => {
+                    window.__pushTeamStateToCloud(appState)
+                        .then((synced) => {
+                            if (synced && !silent) {
+                                showToast('클라우드에 내용이 저장되었습니다.');
+                            }
+                        })
+                        .catch(err => {
+                            console.error('Cloud sync push error:', err);
+                            if (!silent) {
+                                showToast('클라우드 저장 중 오류가 발생했습니다.');
+                            }
+                        });
+                }, 120);
+            }
+        }
+
+        // 권한 확인 헬퍼
+        function canViewGraduatedPlayer(player) {
+            if (!player || !player.graduated) return true;
+            if (!appState.currentUser) return false;
+            const userName = (appState.currentUser.name || '').trim();
+            const playerName = (player.name || '').trim();
+            if (!userName || !playerName) return false;
+            return (
+                userName === playerName ||
+                userName.includes(playerName) ||
+                playerName.includes(userName) ||
+                playerName.replace(/^졸업생\s*/, '') === userName
+            );
+        }
+
+        function isAdmin() {
+            return appState.currentUser && appState.currentUser.role === 'admin';
+        }
+
+        // 토스트 알림 함수
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-2');
+            }, 2500);
+        }
+
+        // ==========================================
+        // 로그인 / 회원가입 인증 로직
+        // ==========================================
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('form-login');
+            const regForm = document.getElementById('form-register');
+            const tabLogin = document.getElementById('tab-login');
+            const tabReg = document.getElementById('tab-register');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                tabLogin.className = 'py-2.5 rounded-xl text-xs font-bold bg-[#d64b55] text-white transition';
+                tabReg.className = 'py-2.5 rounded-xl text-xs font-bold text-[#a9b6c9] transition';
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                tabReg.className = 'py-2.5 rounded-xl text-xs font-bold bg-[#e7bd69] text-[#0b1220] transition';
+                tabLogin.className = 'py-2.5 rounded-xl text-xs font-bold text-[#a9b6c9] transition';
+            }
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('reg-name').value.trim();
+            const birth = document.getElementById('reg-birth').value;
+            const id = document.getElementById('reg-id').value.trim();
+            const pw = document.getElementById('reg-pw').value.trim();
+            const adminCode = document.getElementById('reg-admin-code').value.trim();
+
+            if (!name || !birth || !id || !pw) {
+                showToast('이름, 생년월일, 아이디, 비밀번호를 모두 입력하세요.');
+                return;
+            }
+            if (appState.users.some(u => u.id === id)) {
+                showToast('이미 사용 중인 아이디입니다.');
+                return;
+            }
+
+            let role = 'member';
+            if (adminCode) {
+                if (adminCode === INITIAL_ADMIN_CODE) {
+                    role = 'admin';
+                } else {
+                    showToast('관리자 코드가 일치하지 않습니다.');
+                    return;
+                }
+            }
+
+            const newUser = { id, pw, name, birth, role };
+            appState.users.push(newUser);
+            appState.currentUser = newUser;
+            saveState();
+            updateAuthUI();
+            showToast(`${name}님 (${role === 'admin' ? '관리자' : '부원'}) 환영합니다!`);
+        }
+
+        function handleLogin() {
+            const id = document.getElementById('login-id').value.trim();
+            const pw = document.getElementById('login-pw').value.trim();
+            const user = appState.users.find(u => u.id === id && u.pw === pw);
+
+            if (!user) {
+                showToast('아이디 또는 비밀번호가 올바르지 않습니다.');
+                return;
+            }
+            appState.currentUser = user;
+            saveState();
+            updateAuthUI();
+            showToast(`${user.name}님 로그인되었습니다.`);
+        }
+
+        function quickLogin(roleType) {
+            const target = appState.users.find(u => u.role === roleType) || appState.users[0];
+            appState.currentUser = target;
+            saveState();
+            updateAuthUI();
+            showToast(`${target.name} 계정으로 접속했습니다.`);
+        }
+
+        function handleLogout() {
+            appState.currentUser = null;
+            saveState();
+            updateAuthUI();
+            showToast('로그아웃되었습니다.');
+        }
+
+        function updateAuthUI() {
+            const authScreen = document.getElementById('auth-screen');
+            const userInfo = document.getElementById('header-user-info');
+            const roleBadge = document.getElementById('header-role-badge');
+
+            if (appState.currentUser) {
+                authScreen.classList.add('hidden');
+                userInfo.textContent = `${appState.currentUser.name} (${appState.currentUser.birth})`;
+                const roleMap = { admin: '관리자', member: '일반회원' };
+                roleBadge.textContent = roleMap[appState.currentUser.role] || '일반회원';
+            } else {
+                authScreen.classList.remove('hidden');
+            }
+            renderAll();
+        }
+
+        function changeUserRole(userId, newRole) {
+            if (!isAdmin()) {
+                showToast('관리자만 권한을 변경할 수 있습니다.');
+                return;
+            }
+            const target = appState.users.find(u => u.id === userId);
+            if (target) {
+                target.role = newRole;
+                if (appState.currentUser && appState.currentUser.id === userId) {
+                    appState.currentUser.role = newRole;
+                }
+                saveState();
+                updateAuthUI();
+                showToast(`${target.name}님의 권한이 변경되었습니다.`);
+            }
+        }
+
+        function togglePlayerGraduated(playerId) {
+            if (!isAdmin()) {
+                showToast('관리자만 졸업 상태를 변경할 수 있습니다.');
+                return;
+            }
+            const p = appState.players.find(pl => pl.id === playerId);
+            if (p) {
+                p.graduated = !p.graduated;
+                saveState();
+                showToast(`${p.name} 선수가 ${p.graduated ? '졸업생' : '재학생'}으로 변경되었습니다.`);
+            }
+        }
+
+        // 페이지 전환
+        function navigate(pageId) {
+            document.querySelectorAll('.page').forEach(p => {
+                p.classList.add('hidden');
+                p.classList.remove('active');
+            });
+            const target = document.getElementById('page-' + pageId);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.add('active');
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isMatch = btn.getAttribute('data-tab') === pageId;
+                btn.classList.toggle('active', isMatch);
+                btn.classList.toggle('text-[#e7bd69]', isMatch);
+                btn.classList.toggle('text-[#a9b6c9]', !isMatch);
+            });
+
+            if (pageId === 'tactics') {
+                setTimeout(() => {
+                    resizeCanvas();
+                    renderMarkers();
+                }, 40);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 1. 일정 추가 및 렌더링
+        function addSchedule() {
+            const type = document.getElementById('sched-type').value;
+            const date = document.getElementById('sched-date').value;
+            const text = document.getElementById('sched-text').value.trim();
+            if (!text) {
+                showToast('일정 내용을 입력해 주세요.');
+                return;
+            }
+            appState.schedules.unshift({
+                id: Date.now(),
+                type,
+                date: date || '날짜 미정',
+                text
+            });
+            document.getElementById('sched-text').value = '';
+            saveState();
+            showToast('일정이 추가되었습니다.');
+        }
+
+        function deleteSchedule(id) {
+            appState.schedules = appState.schedules.filter(s => s.id !== id);
+            saveState();
+            showToast('일정이 삭제되었습니다.');
+        }
+
+        // 2. 선수 추가 및 삭제
+        function addPlayer() {
+            const nameInput = document.getElementById('player-name');
+            const posSelect = document.getElementById('player-pos');
+            const name = nameInput.value.trim();
+            if (!name) {
+                showToast('이름을 입력해 주세요.');
+                return;
+            }
+            const pos = posSelect.value;
+            appState.players.push({
+                id: Date.now(),
+                name,
+                pos,
+                graduated: false,
+                passRate: pos === '매니저' ? 0 : 80,
+                attackRate: pos === '매니저' ? 0 : 70,
+                defenseRate: pos === '매니저' ? 0 : 75
+            });
+            nameInput.value = '';
+            saveState();
+            showToast(`${name} (${pos})이(가) 명단에 등록되었습니다.`);
+        }
+
+        function deletePlayer(id) {
+            appState.players = appState.players.filter(p => p.id !== id);
+            saveState();
+            showToast('선수가 명단에서 삭제되었습니다.');
+        }
+
+        // 3. 경기별 우리팀 패스/공격/수비 기록 추가 (횟수 → % 자동 계산 + 누적 자동 기록)
+        function calcPercent(ok, attempts) {
+            if (!attempts || attempts <= 0) return 0;
+            return Math.min(100, Math.round((ok / attempts) * 100));
+        }
+
+        function formatNowKorean() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const hh = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
+        }
+
+        function updateLiveRecordCalc() {
+            const pOk = parseInt(document.getElementById('rec-pass-ok')?.value, 10) || 0;
+            const pTry = parseInt(document.getElementById('rec-pass-try')?.value, 10) || 0;
+            const aOk = parseInt(document.getElementById('rec-attack-ok')?.value, 10) || 0;
+            const aTry = parseInt(document.getElementById('rec-attack-try')?.value, 10) || 0;
+            const dOk = parseInt(document.getElementById('rec-defense-ok')?.value, 10) || 0;
+            const dTry = parseInt(document.getElementById('rec-defense-try')?.value, 10) || 0;
+
+            const pEl = document.getElementById('calc-pass-preview');
+            const aEl = document.getElementById('calc-attack-preview');
+            const dEl = document.getElementById('calc-defense-preview');
+
+            if (pEl) pEl.textContent = `${calcPercent(pOk, pTry)}% (${pOk}/${pTry})`;
+            if (aEl) aEl.textContent = `${calcPercent(aOk, aTry)}% (${aOk}/${aTry})`;
+            if (dEl) dEl.textContent = `${calcPercent(dOk, dTry)}% (${dOk}/${dTry})`;
+        }
+
+        function addRecord() {
+            const opponent = document.getElementById('rec-opponent').value.trim();
+            const venue = document.getElementById('rec-venue').value.trim() || '경기장 미기입';
+            const score = document.getElementById('rec-score').value.trim() || '기록 중';
+
+            const passOk = parseInt(document.getElementById('rec-pass-ok').value, 10) || 0;
+            const passTry = parseInt(document.getElementById('rec-pass-try').value, 10) || 0;
+            const attackOk = parseInt(document.getElementById('rec-attack-ok').value, 10) || 0;
+            const attackTry = parseInt(document.getElementById('rec-attack-try').value, 10) || 0;
+            const defenseOk = parseInt(document.getElementById('rec-defense-ok').value, 10) || 0;
+            const defenseTry = parseInt(document.getElementById('rec-defense-try').value, 10) || 0;
+
+            if (!opponent) {
+                showToast('상대팀명을 입력해 주세요.');
+                return;
+            }
+            if ((passOk > passTry && passTry > 0) || (attackOk > attackTry && attackTry > 0) || (defenseOk > defenseTry && defenseTry > 0)) {
+                showToast('성공 횟수가 시도 횟수보다 클 수 없습니다.');
+                return;
+            }
+
+            const passRate = calcPercent(passOk, passTry);
+            const attackRate = calcPercent(attackOk, attackTry);
+            const defenseRate = calcPercent(defenseOk, defenseTry);
+            const stamp = formatNowKorean();
+
+            appState.records.unshift({
+                id: Date.now(),
+                date: stamp.slice(0, 10),
+                opponent,
+                venue,
+                score,
+                passOk,
+                passTry,
+                passRate,
+                attackOk,
+                attackTry,
+                attackRate,
+                defenseOk,
+                defenseTry,
+                defenseRate
+            });
+
+            if (!Array.isArray(appState.cumulativeLogs)) {
+                appState.cumulativeLogs = [];
+            }
+            appState.cumulativeLogs.unshift({
+                id: Date.now() + 1,
+                date: stamp,
+                opponent,
+                venue,
+                passSummary: `${passOk}/${passTry} (${passRate}%)`,
+                attackSummary: `${attackOk}/${attackTry} (${attackRate}%)`,
+                defenseSummary: `${defenseOk}/${defenseTry} (${defenseRate}%)`
+            });
+
+            ['rec-opponent', 'rec-venue', 'rec-score', 'rec-pass-ok', 'rec-pass-try', 'rec-attack-ok', 'rec-attack-try', 'rec-defense-ok', 'rec-defense-try']
+                .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            updateLiveRecordCalc();
+            saveState();
+            showToast(`${stamp} · vs ${opponent} (${venue}) 누적 기록 완료!`);
+        }
+
+        function deleteRecord(id) {
+            appState.records = appState.records.filter(r => r.id !== id);
+            saveState();
+            showToast('경기 기록이 삭제되었습니다.');
+        }
+
+        // 개인별 패스/공격/수비 성공률 업데이트
+        function updatePlayerStats() {
+            if (!isAdmin()) {
+                showToast('관리자만 개인 기록을 수정할 수 있습니다.');
+                return;
+            }
+            const playerId = parseInt(document.getElementById('stat-player-select').value, 10);
+            const passRate = parseInt(document.getElementById('stat-p-pass').value, 10);
+            const attackRate = parseInt(document.getElementById('stat-p-attack').value, 10);
+            const defenseRate = parseInt(document.getElementById('stat-p-defense').value, 10);
+
+            const player = appState.players.find(p => p.id === playerId);
+            if (!player) return;
+            if (player.graduated) {
+                showToast('졸업생 기록은 본인만 열람 가능하며 수정할 수 없습니다.');
+                return;
+            }
+
+            if (!isNaN(passRate)) player.passRate = Math.max(0, Math.min(100, passRate));
+            if (!isNaN(attackRate)) player.attackRate = Math.max(0, Math.min(100, attackRate));
+            if (!isNaN(defenseRate)) player.defenseRate = Math.max(0, Math.min(100, defenseRate));
+
+            document.getElementById('stat-p-pass').value = '';
+            document.getElementById('stat-p-attack').value = '';
+            document.getElementById('stat-p-defense').value = '';
+            saveState();
+            showToast(`${player.name} 선수의 개인 성공률이 반영되었습니다.`);
+        }
+
+        // 4. 상대팀 분석 추가 및 삭제
+        function addScout() {
+            const team = document.getElementById('scout-team').value.trim();
+            const note = document.getElementById('scout-note').value.trim();
+            if (!team || !note) {
+                showToast('학교명과 분석 내용을 모두 입력해 주세요.');
+                return;
+            }
+            const today = new Date().toISOString().slice(0, 10);
+            appState.scouts.unshift({ id: Date.now(), team, note, date: today });
+            document.getElementById('scout-team').value = '';
+            document.getElementById('scout-note').value = '';
+            saveState();
+            showToast('상대팀 분석이 저장되었습니다.');
+        }
+
+        function deleteScout(id) {
+            appState.scouts = appState.scouts.filter(s => s.id !== id);
+            saveState();
+            showToast('분석 글이 삭제되었습니다.');
+        }
+
+        // ==========================================
+        // 5. 전술 게시판 (인원 추가/제거 + 전술 프리셋)
+        // ==========================================
+        function getAllTactics() {
+            return [...DEFAULT_TACTICS, ...appState.customTactics];
+        }
+
+        function renderTacticPresets() {
+            const container = document.getElementById('tactic-preset-list');
+            const allTactics = getAllTactics();
+
+            container.innerHTML = allTactics.map(t => {
+                const isActive = appState.activeTacticId === t.id;
+                return `
+                    <div class="flex items-center shrink-0 rounded-xl border ${isActive ? 'bg-[#e7bd69] text-[#0b1220] border-[#e7bd69]' : 'bg-[#0e192a] text-white border-[#344762]'} overflow-hidden">
+                        <button onclick="applyTactic('${t.id}')" class="px-3 py-1.5 text-xs font-bold whitespace-nowrap">
+                            ${t.name}
+                        </button>
+                        ${!t.builtin ? `<button onclick="deleteCustomTactic('${t.id}')" class="pr-2.5 pl-1 py-1.5 text-[11px] opacity-70 hover:opacity-100 font-bold" title="전술 삭제">✕</button>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function applyTactic(tacticId) {
+            const allTactics = getAllTactics();
+            const found = allTactics.find(t => t.id === tacticId);
+            if (!found) return;
+
+            appState.activeTacticId = tacticId;
+            appState.currentMarkers = JSON.parse(JSON.stringify(found.markers));
+            clearCanvas();
+
+            if (found.drawing) {
+                const img = new Image();
+                img.onload = () => {
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                };
+                img.src = found.drawing;
+            }
+
+            saveState();
+            renderMarkers();
+            showToast(`'${found.name}' 전술을 불러왔습니다.`);
+        }
+
+        function openSaveTacticBox() {
+            document.getElementById('save-tactic-box').classList.remove('hidden');
+            document.getElementById('new-tactic-name').focus();
+        }
+
+        function closeSaveTacticBox() {
+            document.getElementById('save-tactic-box').classList.add('hidden');
+            document.getElementById('new-tactic-name').value = '';
+        }
+
+        function saveCurrentTactic() {
+            const name = document.getElementById('new-tactic-name').value.trim();
+            if (!name) {
+                showToast('저장할 전술 이름을 입력해 주세요.');
+                return;
+            }
+            const newId = 'custom_' + Date.now();
+            const drawingData = canvas.toDataURL('image/png');
+
+            appState.customTactics.push({
+                id: newId,
+                name,
+                builtin: false,
+                markers: JSON.parse(JSON.stringify(appState.currentMarkers)),
+                drawing: drawingData
+            });
+            appState.activeTacticId = newId;
+            closeSaveTacticBox();
+            saveState();
+            showToast(`'${name}' 전술이 목록에 추가되었습니다.`);
+        }
+
+        function deleteCustomTactic(tacticId) {
+            appState.customTactics = appState.customTactics.filter(t => t.id !== tacticId);
+            if (appState.activeTacticId === tacticId) {
+                appState.activeTacticId = 'preset_basic';
+            }
+            saveState();
+            showToast('사용자 전술이 삭제되었습니다.');
+        }
+
+        function addTacticMarker(team) {
+            if (appState.currentMarkers.length >= 16) {
+                showToast('코트 위 최대 인원(16명)에 도달했습니다.');
+                return;
+            }
+            const customInput = document.getElementById('tactic-custom-label');
+            const typedName = customInput ? customInput.value.trim() : '';
+            const sameTeamCount = appState.currentMarkers.filter(m => m.team === team).length + 1;
+            const label = typedName || (team === 'home' ? `우리 ${sameTeamCount}` : `상대 ${sameTeamCount}`);
+            const defaultX = team === 'home' ? 28 + (sameTeamCount % 3) * 6 : 64 + (sameTeamCount % 3) * 6;
+            const defaultY = 20 + ((sameTeamCount * 15) % 65);
+
+            const newMarker = {
+                id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                label,
+                team,
+                x: defaultX,
+                y: defaultY
+            };
+            appState.currentMarkers.push(newMarker);
+            appState.selectedMarkerId = newMarker.id;
+            if (customInput) customInput.value = '';
+            saveState();
+            renderMarkers();
+            showToast(`${team === 'home' ? '우리팀' : '상대팀'} '${label}' 마커가 추가되었습니다.`);
+        }
+
+        function removeLastTeamMarker(team) {
+            if (appState.currentMarkers.length <= 1) {
+                showToast('최소 1명의 인원은 유지해야 합니다.');
+                return;
+            }
+            let targetIndex = -1;
+            if (appState.selectedMarkerId) {
+                const selIdx = appState.currentMarkers.findIndex(m => m.id === appState.selectedMarkerId && m.team === team);
+                if (selIdx !== -1) targetIndex = selIdx;
+            }
+            if (targetIndex === -1) {
+                for (let i = appState.currentMarkers.length - 1; i >= 0; i--) {
+                    if (appState.currentMarkers[i].team === team) {
+                        targetIndex = i;
+                        break;
+                    }
+                }
+            }
+            if (targetIndex === -1) {
+                showToast(`제거할 ${team === 'home' ? '우리팀' : '상대팀'} 마커가 없습니다.`);
+                return;
+            }
+            const [removed] = appState.currentMarkers.splice(targetIndex, 1);
+            if (appState.selectedMarkerId === removed.id) {
+                appState.selectedMarkerId = null;
+            }
+            saveState();
+            renderMarkers();
+            showToast(`${team === 'home' ? '우리팀' : '상대팀'} '${removed.label}' 마커가 제거되었습니다.`);
+        }
+
+        function renameSelectedOrLastMarker() {
+            const input = document.getElementById('tactic-custom-label');
+            const newName = input ? input.value.trim() : '';
+            if (!newName) {
+                showToast('변경할 이름을 먼저 입력해 주세요.');
+                return;
+            }
+            let target = appState.currentMarkers.find(m => m.id === appState.selectedMarkerId);
+            if (!target && appState.currentMarkers.length > 0) {
+                target = appState.currentMarkers[appState.currentMarkers.length - 1];
+            }
+            if (!target) return;
+            target.label = newName;
+            input.value = '';
+            saveState();
+            renderMarkers();
+            showToast(`마커 이름이 '${newName}'(으)로 변경되었습니다.`);
+        }
+
+        function removeSpecificMarker(markerId) {
+            if (appState.currentMarkers.length <= 1) {
+                showToast('최소 1명의 인원은 유지해야 합니다.');
+                return;
+            }
+            const removedObj = appState.currentMarkers.find(m => m.id === markerId);
+            appState.currentMarkers = appState.currentMarkers.filter(m => m.id !== markerId);
+            if (appState.selectedMarkerId === markerId) {
+                appState.selectedMarkerId = null;
+            }
+            saveState();
+            renderMarkers();
+            showToast(`'${removedObj ? removedObj.label : '선수'}' 마커가 삭제되었습니다.`);
+        }
+
+        function isOverTrashZone(clientX, clientY) {
+            const trashEl = document.getElementById('tactic-trash-zone');
+            if (!trashEl) return false;
+            const tRect = trashEl.getBoundingClientRect();
+            const pad = 16;
+            return (
+                clientX >= tRect.left - pad &&
+                clientX <= tRect.right + pad &&
+                clientY >= tRect.top - pad &&
+                clientY <= tRect.bottom + pad
+            );
+        }
+
+        function renderMarkers() {
+            const container = document.getElementById('marker-container');
+            if (!container) return;
+
+            document.getElementById('marker-count-badge').textContent = `인원 ${appState.currentMarkers.length}명`;
+
+            container.innerHTML = appState.currentMarkers.map(m => {
+                const isHome = m.team === 'home';
+                const isSelected = appState.selectedMarkerId === m.id;
+                const colorClass = isHome
+                    ? 'bg-[#d64b55] border-white/80 text-white'
+                    : 'bg-sky-600 border-sky-200 text-white';
+                const ringClass = isSelected ? 'ring-2 ring-[#e7bd69] scale-105 z-30' : '';
+
+                return `
+                    <div data-id="${m.id}"
+                         style="left: ${m.x}%; top: ${m.y}%;"
+                         class="player-marker absolute ${colorClass} ${ringClass} font-bold text-xs px-3 py-1.5 rounded-full shadow-lg border-2 cursor-grab">
+                        ${m.label}
+                    </div>
+                `;
+            }).join('');
+
+            bindMarkerEvents();
+        }
+
+        function bindMarkerEvents() {
+            const court = document.getElementById('court');
+            const trashEl = document.getElementById('tactic-trash-zone');
+
+            document.querySelectorAll('.player-marker').forEach(markerEl => {
+                const markerId = markerEl.getAttribute('data-id');
+
+                markerEl.addEventListener('pointerdown', e => {
+                    if (isDrawMode) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    appState.selectedMarkerId = markerId;
+
+                    let hoverTrash = false;
+                    markerEl.setPointerCapture(e.pointerId);
+                    if (trashEl) {
+                        trashEl.classList.remove('hidden', 'scale-110', 'bg-red-600');
+                        trashEl.classList.add('bg-[#d64b55]/90');
+                    }
+
+                    const onMove = ev => {
+                        const rect = court.getBoundingClientRect();
+                        const pxX = Math.max(4, Math.min(rect.width - markerEl.offsetWidth - 4, ev.clientX - rect.left - markerEl.offsetWidth / 2));
+                        const pxY = Math.max(4, Math.min(rect.height - markerEl.offsetHeight - 4, ev.clientY - rect.top - markerEl.offsetHeight / 2));
+
+                        const pctX = Math.round((pxX / rect.width) * 1000) / 10;
+                        const pctY = Math.round((pxY / rect.height) * 1000) / 10;
+
+                        markerEl.style.left = pctX + '%';
+                        markerEl.style.top = pctY + '%';
+
+                        const targetObj = appState.currentMarkers.find(item => item.id === markerId);
+                        if (targetObj) {
+                            targetObj.x = pctX;
+                            targetObj.y = pctY;
+                        }
+
+                        hoverTrash = isOverTrashZone(ev.clientX, ev.clientY);
+                        if (trashEl) {
+                            trashEl.classList.toggle('scale-110', hoverTrash);
+                            trashEl.classList.toggle('bg-red-600', hoverTrash);
+                            trashEl.classList.toggle('ring-4', hoverTrash);
+                            trashEl.classList.toggle('ring-amber-300', hoverTrash);
+                        }
+                        markerEl.classList.toggle('opacity-50', hoverTrash);
+                    };
+
+                    const onUp = ev => {
+                        markerEl.removeEventListener('pointermove', onMove);
+                        if (markerEl.hasPointerCapture(e.pointerId)) {
+                            markerEl.releasePointerCapture(e.pointerId);
+                        }
+                        if (trashEl) {
+                            trashEl.classList.add('hidden');
+                            trashEl.classList.remove('scale-110', 'bg-red-600', 'ring-4', 'ring-amber-300');
+                        }
+                        markerEl.classList.remove('opacity-50');
+
+                        const droppedOnTrash = hoverTrash || (ev && isOverTrashZone(ev.clientX, ev.clientY));
+                        if (droppedOnTrash) {
+                            removeSpecificMarker(markerId);
+                            return;
+                        }
+
+                        localStorage.setItem('esan_dodgeball_v5', JSON.stringify(appState));
+                        if (typeof window.__pushTeamStateToCloud === 'function') {
+                            window.__pushTeamStateToCloud(appState).catch(err => {
+                                console.error('Marker position sync error:', err);
+                            });
+                        }
+                        renderMarkers();
+                    };
+
+                    markerEl.addEventListener('pointermove', onMove);
+                    markerEl.addEventListener('pointerup', onUp, { once: true });
+                    markerEl.addEventListener('pointercancel', onUp, { once: true });
+                });
+            });
+        }
+
+        // 전술 보드 드로잉 기능
+        let isDrawMode = false;
+        let isDrawing = false;
+        const canvas = document.getElementById('tactic-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const court = document.getElementById('court');
+            if (!court || court.offsetWidth === 0) return;
+            const prevData = canvas.width > 0 ? canvas.toDataURL() : null;
+            canvas.width = court.offsetWidth;
+            canvas.height = court.offsetHeight;
+            ctx.strokeStyle = '#e7bd69';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            if (prevData) {
+                const img = new Image();
+                img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                img.src = prevData;
+            }
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function toggleDrawMode() {
+            isDrawMode = !isDrawMode;
+            const btn = document.getElementById('btn-draw-mode');
+            if (isDrawMode) {
+                canvas.classList.remove('pointer-events-none');
+                canvas.classList.add('cursor-crosshair');
+                btn.classList.add('bg-[#e7bd69]', 'text-[#0b1220]');
+                btn.classList.remove('bg-[#1b2b43]', 'text-[#e7bd69]');
+                showToast('코트 위에 손가락으로 패스 경로를 그려보세요.');
+            } else {
+                canvas.classList.add('pointer-events-none');
+                canvas.classList.remove('cursor-crosshair');
+                btn.classList.remove('bg-[#e7bd69]', 'text-[#0b1220]');
+                btn.classList.add('bg-[#1b2b43]', 'text-[#e7bd69]');
+            }
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        canvas.addEventListener('pointerdown', e => {
+            if (!isDrawMode) return;
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            ctx.beginPath();
+            ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+        });
+        canvas.addEventListener('pointermove', e => {
+            if (!isDrawing || !isDrawMode) return;
+            const rect = canvas.getBoundingClientRect();
+            ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.stroke();
+        });
+        canvas.addEventListener('pointerup', () => { isDrawing = false; });
+
+        // 전체 UI 렌더링
+        function renderAll() {
+            try {
+                const activePlayers = appState.players.filter(p => !p.graduated);
+                document.getElementById('stat-players').textContent = activePlayers.length + '명';
+                document.getElementById('stat-schedules').textContent = appState.schedules.length + '건';
+                document.getElementById('player-badge').textContent = `재학 ${activePlayers.length}명`;
+
+                if (appState.schedules.length > 0) {
+                    const latest = appState.schedules[0];
+                    document.getElementById('home-next-title').textContent = `[${latest.type}] ${latest.text}`;
+                    document.getElementById('home-next-desc').textContent = `일시: ${latest.date}`;
+                } else {
+                    document.getElementById('home-next-title').textContent = '다가오는 친선 경기';
+                    document.getElementById('home-next-desc').textContent = '일정 관리 메뉴에서 다음 경기나 훈련 일정을 등록해 보세요.';
+                }
+
+                const renderScheduleBucket = (bucketType, elementId) => {
+                    const el = document.getElementById(elementId);
+                    const items = appState.schedules.filter(s => s.type === bucketType);
+                    if (items.length === 0) {
+                        el.innerHTML = '<div class="text-xs text-[#a9b6c9]">등록된 일정이 없습니다.</div>';
+                        return;
+                    }
+                    el.innerHTML = items.map(item => `
+                        <div class="flex items-center justify-between bg-[#0e192a] border border-[#30415b] rounded-xl px-3.5 py-2.5">
+                            <div>
+                                <div class="text-white font-semibold text-sm">${item.text}</div>
+                                <div class="text-xs text-[#a9b6c9] mt-0.5">${item.date}</div>
+                            </div>
+                            <button type="button" onclick="deleteSchedule(${item.id})" class="text-xs text-[#a9b6c9] hover:text-[#d64b55] px-2 py-1">삭제</button>
+                        </div>
+                    `).join('');
+                };
+                renderScheduleBucket('친선 경기', 'list-friendly');
+                renderScheduleBucket('대회 일정', 'list-tournament');
+                renderScheduleBucket('훈련 일정', 'list-training');
+
+                const playerListEl = document.getElementById('player-list');
+                playerListEl.innerHTML = appState.players.map((p, idx) => `
+                    <div class="flex items-center justify-between px-4 py-3.5 hover:bg-[#1c2c47] transition">
+                        <div class="flex items-center gap-3">
+                            <span class="w-7 h-7 rounded-full bg-[#0e192a] border border-[#344762] text-[#e7bd69] text-xs font-bold flex items-center justify-center">
+                                ${String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <div>
+                                <div class="font-semibold text-white text-sm flex items-center gap-1.5">
+                                    <span>${p.name}</span>
+                                    ${p.graduated ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">졸업생</span>' : ''}
+                                </div>
+                                <div class="text-xs text-[#a9b6c9]">${p.pos}</div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="deletePlayer(${p.id})" class="text-xs text-[#a9b6c9] hover:text-[#d64b55] px-2 py-1">삭제</button>
+                    </div>
+                `).join('');
+
+                // 경기별 누적 계산 및 경기 리스트 렌더링
+                const recCount = appState.records.length;
+                document.getElementById('rec-match-count').textContent = `총 ${recCount}경기 누적`;
+                if (recCount > 0) {
+                    const sumPassOk = appState.records.reduce((a, b) => a + (b.passOk || 0), 0);
+                    const sumPassTry = appState.records.reduce((a, b) => a + (b.passTry || 0), 0);
+                    const sumAttackOk = appState.records.reduce((a, b) => a + (b.attackOk || 0), 0);
+                    const sumAttackTry = appState.records.reduce((a, b) => a + (b.attackTry || 0), 0);
+                    const sumDefenseOk = appState.records.reduce((a, b) => a + (b.defenseOk || 0), 0);
+                    const sumDefenseTry = appState.records.reduce((a, b) => a + (b.defenseTry || 0), 0);
+
+                    const avgP = sumPassTry > 0
+                        ? calcPercent(sumPassOk, sumPassTry)
+                        : Math.round(appState.records.reduce((a, b) => a + (b.passRate || 0), 0) / recCount);
+                    const avgA = sumAttackTry > 0
+                        ? calcPercent(sumAttackOk, sumAttackTry)
+                        : Math.round(appState.records.reduce((a, b) => a + (b.attackRate || 0), 0) / recCount);
+                    const avgD = sumDefenseTry > 0
+                        ? calcPercent(sumDefenseOk, sumDefenseTry)
+                        : Math.round(appState.records.reduce((a, b) => a + (b.defenseRate || 0), 0) / recCount);
+
+                    document.getElementById('avg-pass').textContent = `${avgP}% (${sumPassOk}/${sumPassTry})`;
+                    document.getElementById('bar-pass').style.width = avgP + '%';
+                    document.getElementById('avg-attack').textContent = `${avgA}% (${sumAttackOk}/${sumAttackTry})`;
+                    document.getElementById('bar-attack').style.width = avgA + '%';
+                    document.getElementById('avg-defense').textContent = `${avgD}% (${sumDefenseOk}/${sumDefenseTry})`;
+                    document.getElementById('bar-defense').style.width = avgD + '%';
+
+                    const cumCountsEl = document.getElementById('cum-total-counts');
+                    if (cumCountsEl) {
+                        cumCountsEl.textContent = `패스 ${sumPassOk}/${sumPassTry} · 공격 ${sumAttackOk}/${sumAttackTry} · 수비 ${sumDefenseOk}/${sumDefenseTry}`;
+                    }
+                } else {
+                    document.getElementById('avg-pass').textContent = '0% (0/0)';
+                    document.getElementById('bar-pass').style.width = '0%';
+                    document.getElementById('avg-attack').textContent = '0% (0/0)';
+                    document.getElementById('bar-attack').style.width = '0%';
+                    document.getElementById('avg-defense').textContent = '0% (0/0)';
+                    document.getElementById('bar-defense').style.width = '0%';
+                    const cumCountsEl = document.getElementById('cum-total-counts');
+                    if (cumCountsEl) {
+                        cumCountsEl.textContent = '패스 0/0 · 공격 0/0 · 수비 0/0';
+                    }
+                }
+
+                const cumLogEl = document.getElementById('cumulative-log-list');
+                if (cumLogEl) {
+                    const logs = appState.cumulativeLogs || [];
+                    cumLogEl.innerHTML = logs.length === 0
+                        ? `<div class="text-[#a9b6c9]">아직 누적 기록된 경기가 없습니다.</div>`
+                        : logs.map(lg => `
+                            <div class="bg-[#17243a] border border-[#30415b] rounded-lg px-2.5 py-2 space-y-0.5">
+                                <div class="flex justify-between items-center text-[11px]">
+                                    <span class="font-bold text-[#e7bd69]">${lg.date}</span>
+                                    <span class="text-white font-semibold">vs ${lg.opponent} · ${lg.venue}</span>
+                                </div>
+                                <div class="text-[11px] text-[#a9b6c9]">
+                                    패스 ${lg.passSummary} | 공격 ${lg.attackSummary} | 수비 ${lg.defenseSummary}
+                                </div>
+                            </div>
+                        `).join('');
+                }
+
+                const recListEl = document.getElementById('record-list');
+                recListEl.innerHTML = appState.records.map(r => `
+                    <div class="bg-[#0e192a] border border-[#30415b] rounded-xl p-3.5 space-y-2">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <span class="text-white font-bold">vs ${r.opponent}</span>
+                                <div class="text-[11px] text-[#a9b6c9] mt-0.5">📅 ${r.date || '-'} · 📍 ${r.venue || '경기장 미기입'}</div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="text-[#e7bd69] font-extrabold">${r.score}</span>
+                                <button onclick="deleteRecord(${r.id})" class="text-[11px] text-[#a9b6c9] hover:text-[#d64b55]">삭제</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center text-xs pt-1 border-t border-[#30415b]/60">
+                            <div class="bg-[#17243a] py-1.5 rounded-lg">
+                                <span class="text-[#a9b6c9] block text-[10px]">패스 (${r.passOk ?? 0}/${r.passTry ?? 0})</span>
+                                <b class="text-[#e7bd69]">${r.passRate ?? 0}%</b>
+                            </div>
+                            <div class="bg-[#17243a] py-1.5 rounded-lg">
+                                <span class="text-[#a9b6c9] block text-[10px]">공격 (${r.attackOk ?? 0}/${r.attackTry ?? 0})</span>
+                                <b class="text-[#d64b55]">${r.attackRate ?? 0}%</b>
+                            </div>
+                            <div class="bg-[#17243a] py-1.5 rounded-lg">
+                                <span class="text-[#a9b6c9] block text-[10px]">수비 (${r.defenseOk ?? 0}/${r.defenseTry ?? 0})</span>
+                                <b class="text-emerald-400">${r.defenseRate ?? 0}%</b>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                // 개인별 성공률 리스트 렌더링 (졸업생은 본인만 조회 가능, 관리자도 열람 불가)
+                const adminUser = isAdmin();
+                const editBox = document.getElementById('individual-edit-box');
+                if (editBox) {
+                    editBox.classList.toggle('hidden', !adminUser);
+                }
+
+                const editablePlayers = appState.players.filter(p => !p.graduated);
+                const statSelect = document.getElementById('stat-player-select');
+                if (statSelect) {
+                    statSelect.innerHTML = editablePlayers.length > 0
+                        ? editablePlayers.map(p => `<option value="${p.id}">${p.name} (${p.pos})</option>`).join('')
+                        : '<option value="">수정 가능한 재학생이 없습니다</option>';
+                }
+
+                const filterVal = document.getElementById('player-filter')?.value || 'all';
+                const filteredPlayers = appState.players.filter(p => {
+                    if (filterVal === 'active') return !p.graduated;
+                    if (filterVal === 'graduated') return p.graduated;
+                    return true;
+                });
+
+                const indivListEl = document.getElementById('individual-stats-list');
+                if (indivListEl) {
+                    indivListEl.innerHTML = filteredPlayers.map(p => {
+                        if (p.graduated && !canViewGraduatedPlayer(p)) {
+                            return `
+                                <div class="bg-[#0e192a]/70 border border-[#30415b] rounded-xl p-3.5 flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-sm text-[#a9b6c9]">${p.name}</span>
+                                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30">졸업생</span>
+                                    </div>
+                                    <span class="text-xs text-[#d64b55] font-semibold">🔒 졸업생 본인만 열람 가능</span>
+                                </div>
+                            `;
+                        }
+
+                        if (p.pos === '매니저') {
+                            return `
+                                <div class="bg-[#0e192a] border border-[#30415b] rounded-xl p-3.5 flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-white text-sm">${p.name}</span>
+                                        <span class="text-[11px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">매니저</span>
+                                        ${p.graduated ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">졸업생</span>' : ''}
+                                    </div>
+                                    <span class="text-xs text-[#a9b6c9]">팀 운영·기록 지원</span>
+                                </div>
+                            `;
+                        }
+
+                        return `
+                            <div class="bg-[#0e192a] border border-[#30415b] rounded-xl p-3.5 space-y-2">
+                                <div class="flex justify-between items-center">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold text-white text-sm">${p.name}</span>
+                                        <span class="text-[11px] text-[#a9b6c9]">${p.pos}</span>
+                                        ${p.graduated ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">졸업생</span>' : ''}
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 text-xs">
+                                    <div class="bg-[#17243a] px-2.5 py-1.5 rounded-lg flex justify-between">
+                                        <span class="text-[#a9b6c9]">패스</span>
+                                        <span class="font-bold text-[#e7bd69]">${p.passRate}%</span>
+                                    </div>
+                                    <div class="bg-[#17243a] px-2.5 py-1.5 rounded-lg flex justify-between">
+                                        <span class="text-[#a9b6c9]">공격</span>
+                                        <span class="font-bold text-[#d64b55]">${p.attackRate}%</span>
+                                    </div>
+                                    <div class="bg-[#17243a] px-2.5 py-1.5 rounded-lg flex justify-between">
+                                        <span class="text-[#a9b6c9]">수비</span>
+                                        <span class="font-bold text-emerald-400">${p.defenseRate}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                // 관리자 페이지: 회원 권한 목록 & 선수 졸업 상태 전환 목록 렌더링
+                const adminUserList = document.getElementById('admin-user-list');
+                if (adminUserList) {
+                    adminUserList.innerHTML = appState.users.map(u => `
+                        <div class="bg-[#0e192a] border border-[#30415b] rounded-xl p-3 flex items-center justify-between">
+                            <div>
+                                <div class="text-sm font-bold text-white">${u.name} <span class="text-xs font-normal text-[#a9b6c9]">(@${u.id})</span></div>
+                                <div class="text-[11px] text-[#a9b6c9]">생년월일: ${u.birth}</div>
+                            </div>
+                            <select onchange="changeUserRole('${u.id}', this.value)" ${!isAdmin() ? 'disabled' : ''} class="bg-[#17243a] border border-[#344762] text-xs text-white rounded-lg px-2.5 py-1.5">
+                                <option value="member" ${u.role === 'member' ? 'selected' : ''}>일반회원</option>
+                                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>관리자</option>
+                            </select>
+                        </div>
+                    `).join('');
+                }
+
+                const adminPlayerList = document.getElementById('admin-player-status-list');
+                if (adminPlayerList) {
+                    adminPlayerList.innerHTML = appState.players.map(p => `
+                        <div class="bg-[#0e192a] border border-[#30415b] rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+                            <span class="text-sm text-white font-medium">${p.name} <span class="text-xs text-[#a9b6c9]">(${p.pos})</span></span>
+                            <button onclick="togglePlayerGraduated(${p.id})" class="text-xs font-bold px-2.5 py-1 rounded-lg border ${p.graduated ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-[#17243a] border-[#344762] text-[#a9b6c9]'}">
+                                ${p.graduated ? '졸업생 (해제)' : '재학생 → 졸업처리'}
+                            </button>
+                        </div>
+                    `).join('');
+                }
+
+                const scoutListEl = document.getElementById('scout-list');
+                scoutListEl.innerHTML = appState.scouts.map(sc => `
+                    <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-4 space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-[#e7bd69] text-sm">${sc.team}</span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-[#a9b6c9]">${sc.date}</span>
+                                <button onclick="deleteScout(${sc.id})" class="text-xs text-[#a9b6c9] hover:text-[#d64b55]">삭제</button>
+                            </div>
+                        </div>
+                        <p class="text-sm text-white/90 leading-relaxed">${sc.note}</p>
+                    </div>
+                `).join('');
+
+                renderTacticPresets();
+                renderMarkers();
+            } catch (err) {
+                console.error('Render error:', err);
+            }
+        }
+
+        function copySummary() {
+            const text = `[이산고 피구부 현황]\n- 재학 인원: ${appState.players.filter(p => !p.graduated).length}명\n- 등록 일정: ${appState.schedules.length}건\n- 저장된 전술: ${getAllTactics().map(t => t.name).join(', ')}`;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('팀 요약 정보가 클립보드에 복사되었습니다.');
+        }
+
+        // 초기 실행
+        window.addEventListener('load', () => {
+            updateAuthUI();
+            resizeCanvas();
+            if (typeof window.__initRealtimeTeamSync === 'function') {
+                window.__initRealtimeTeamSync();
+            }
+        });
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 환경 변수에서 실시간 팀 공유 저장소 초기화
+        const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'esan-dodgeball-team';
+        const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+
+        if (rawConfig) {
+            try {
+                const firebaseConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
+                const fbApp = initializeApp(firebaseConfig);
+                const fbAuth = getAuth(fbApp);
+                const fbDb = getFirestore(fbApp);
+                const sharedDocRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'team_state', 'main');
+
+                let activeUser = null;
+                let unsubscribeSnapshot = null;
+
+                // 공유 가능한 팀 상태 직렬화 (각 기기별 임시 선택/세션 제외)
+                function buildShareablePayload(stateObj) {
+                    return {
+                        users: Array.isArray(stateObj.users) ? stateObj.users : [],
+                        schedules: stateObj.schedules || [],
+                        players: Array.isArray(stateObj.players) ? stateObj.players : [],
+                        records: stateObj.records || [],
+                        cumulativeLogs: stateObj.cumulativeLogs || [],
+                        scouts: stateObj.scouts || [],
+                        customTactics: stateObj.customTactics || [],
+                        activeTacticId: stateObj.activeTacticId || 'preset_basic',
+                        currentMarkers: stateObj.currentMarkers || JSON.parse(JSON.stringify(DEFAULT_TACTICS[0].markers)),
+                        updatedAt: Date.now()
+                    };
+                }
+
+                window.__pushTeamStateToCloud = async function(stateObj) {
+                    if (!activeUser) {
+                        if (typeof window.__initRealtimeTeamSync === 'function') {
+                            await window.__initRealtimeTeamSync();
+                        }
+                        if (!activeUser) return false;
+                    }
+                    const payload = buildShareablePayload(stateObj);
+                    await setDoc(sharedDocRef, payload, { merge: true });
+                    return true;
+                };
+
+                window.__initRealtimeTeamSync = async function() {
+                    try {
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            await signInWithCustomToken(fbAuth, __initial_auth_token);
+                        } else {
+                            await signInAnonymously(fbAuth);
+                        }
+                        activeUser = fbAuth.currentUser;
+                        if (!activeUser) return;
+
+                        const snap = await getDoc(sharedDocRef);
+                        if (!snap.exists()) {
+                            await setDoc(sharedDocRef, buildShareablePayload(appState));
+                        }
+
+                        if (unsubscribeSnapshot) unsubscribeSnapshot();
+                        unsubscribeSnapshot = onSnapshot(
+                            sharedDocRef,
+                            (docSnap) => {
+                                if (!docSnap.exists()) return;
+                                const remoteData = docSnap.data();
+                                isApplyingRemoteState = true;
+                                try {
+                                    mergeRemoteState(remoteData);
+                                    updateAuthUI();
+                                    if (document.getElementById('page-tactics') && !document.getElementById('page-tactics').classList.contains('hidden')) {
+                                        resizeCanvas();
+                                        renderMarkers();
+                                    }
+                                } finally {
+                                    isApplyingRemoteState = false;
+                                }
+                            },
+                            (err) => {
+                                console.error('Realtime sync listener error:', err);
+                            }
+                        );
+
+                        if (!cloudSyncReady) {
+                            cloudSyncReady = true;
+                            showToast('실시간 부원 공유 동기화가 연결되었습니다.');
+                        }
+                    } catch (err) {
+                        console.error('Realtime auth/init error:', err);
+                    }
+                };
+
+                window.__initRealtimeTeamSync();
+            } catch (err) {
+                console.error('Firebase setup error:', err);
+            }
+        }
+    </script>
+</body>
+</html>
