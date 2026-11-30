@@ -7,8 +7,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="이산고 피구부">
-    <link rel="apple-touch-icon" href="icon.png.jpg">
-    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%EC%9D%B4%EC%82%B0%EA%B3%A0%20%ED%94%BC%EA%B5%AC%EB%B6%80%20%ED%8C%80%20%EB%A7%A4%EB%8B%88%EC%A7%80%EB%A8%BC%ED%8A%B8%22%2C%22short_name%22%3A%22%EC%9D%B4%EC%82%B0%EA%B3%A0%20%ED%94%BC%EA%B5%AC%EB%B6%80%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1220%22%2C%22theme_color%22%3A%22%230b1220%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data:image/svg+xml,%3Csvg%20xmlns%3D%27http://www.w3.org/2000/svg%27%20viewBox%3D%270%200%20192%20192%27%3E%3Crect%20width%3D%27192%27%20height%3D%27192%27%20rx%3D%2740%27%20fill%3D%27%2314243b%27/%3E%3Ccircle%20cx%3D%2796%27%20cy%3D%2796%27%20r%3D%2758%27%20fill%3D%27none%27%20stroke%3D%27%23d64b55%27%20stroke-width%3D%2711%27/%3E%3Cpath%20d%3D%27M44%2064c30%2024%2074%2024%20104%200M44%20128c30-24%2074-24%20104%200%27%20fill%3D%27none%27%20stroke%3D%27%23e7bd69%27%20stroke-width%3D%2710%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E%22%2C%22sizes%3D%22192x192%22%2C%22type%3D%22image/svg+xml%22%7D%5D%7D">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%2314243b'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%23d64b55' stroke-width='10'/%3E%3Cpath d='M42 60c28 22 68 22 96 0M42 120c28-22 68-22 96 0' fill='none' stroke='%23e7bd69' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%EC%9D%B4%EC%82%B0%EA%B3%A0%20%ED%94%BC%EA%B5%AC%EB%B6%80%20%ED%8C%80%20%EB%A7%A4%EB%8B%88%EC%A7%80%EB%A8%BC%ED%8A%B2%22%2C%22short_name%22%3A%22%EC%9D%B4%EC%82%B0%EA%B3%A0%20%ED%94%BC%EA%B5%AC%EB%B6%80%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1220%22%2C%22theme_color%22%3A%22%230b1220%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data:image/svg+xml,%3Csvg%20xmlns%3D%27http://www.w3.org/2000/svg%27%20viewBox%3D%270%200%20192%20192%27%3E%3Crect%20width%3D%27192%27%20height%3D%27192%27%20rx%3D%2740%27%20fill%3D%27%2314243b%27/%3E%3Ccircle%20cx%3D%2796%27%20cy%3D%2796%27%20r%3D%2758%27%20fill%3D%27none%27%20stroke%3D%27%23d64b55%27%20stroke-width%3D%2711%27/%3E%3Cpath%20d%3D%27M44%2064c30%2024%2074%2024%20104%200M44%20128c30-24%2074-24%20104%200%27%20fill%3D%27none%27%20stroke%3D%27%23e7bd69%27%20stroke-width%3D%2710%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E%22%2C%22sizes%3D%22192x192%22%2C%22type%3D%22image/svg+xml%22%7D%5D%7D">
     <meta property="og:title" content="이산고 피구부 팀 매니지먼트">
     <meta property="og:description" content="일정 관리, 선수 명단, 경기 기록, 실시간 전술 게시판 및 상대팀 분석">
     <title>이산고 피구부 · 팀 매니지먼트</title>
@@ -176,7 +176,7 @@
             <div class="grid grid-cols-2 gap-3">
                 <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-4">
                     <div class="text-xs text-[#a9b6c9]">재학 등록 선수</div>
-                    <div id="stat-players" class="text-2xl font-extrabold text-white mt-1.5">6명</div>
+                    <div id="stat-players" class="text-2xl font-extrabold text-white mt-1.5">0명</div>
                 </div>
                 <div class="bg-[#17243a] border border-[#30415b] rounded-2xl p-4">
                     <div class="text-xs text-[#a9b6c9]">등록된 일정</div>
@@ -285,7 +285,7 @@
                     <h2 class="text-xl font-bold text-white">선수 명단</h2>
                     <p class="text-xs text-[#a9b6c9] mt-0.5">부원 포지션 및 재학/졸업 상태를 관리합니다.</p>
                 </div>
-                <span id="player-badge" class="bg-[#1b2b43] border border-[#344762] text-[#e7bd69] text-xs font-bold px-3 py-1.5 rounded-xl">재학 6명</span>
+                <span id="player-badge" class="bg-[#1b2b43] border border-[#344762] text-[#e7bd69] text-xs font-bold px-3 py-1.5 rounded-xl">재학 0명</span>
             </div>
 
             <!-- 선수 빠른 추가 -->
@@ -696,7 +696,6 @@
                 scouts: Array.isArray(remoteData.scouts) ? remoteData.scouts : [],
                 customTactics: Array.isArray(remoteData.customTactics) ? remoteData.customTactics : [],
                 currentMarkers: Array.isArray(remoteData.currentMarkers) ? remoteData.currentMarkers : JSON.parse(JSON.stringify(DEFAULT_TACTICS[0].markers)),
-                // 각 기기의 로그인 세션은 유지하되 최신 회원 권한은 반영
                 currentUser: localSessionUser
                     ? ((Array.isArray(remoteData.users) && remoteData.users.find(u => u.id === localSessionUser.id)) || localSessionUser)
                     : null
@@ -837,14 +836,6 @@
             showToast(`${user.name}님 로그인되었습니다.`);
         }
 
-        function quickLogin(roleType) {
-            const target = appState.users.find(u => u.role === roleType) || appState.users[0];
-            appState.currentUser = target;
-            saveState();
-            updateAuthUI();
-            showToast(`${target.name} 계정으로 접속했습니다.`);
-        }
-
         function handleLogout() {
             appState.currentUser = null;
             saveState();
@@ -982,7 +973,7 @@
             showToast('선수가 명단에서 삭제되었습니다.');
         }
 
-        // 3. 경기별 우리팀 패스/공격/수비 기록 추가 (횟수 → % 자동 계산 + 누적 자동 기록)
+        // 3. 경기별 우리팀 패스/공격/수비 기록 추가
         function calcPercent(ok, attempts) {
             if (!attempts || attempts <= 0) return 0;
             return Math.min(100, Math.round((ok / attempts) * 100));
@@ -1084,7 +1075,6 @@
             showToast('경기 기록이 삭제되었습니다.');
         }
 
-        // 개인별 패스/공격/수비 성공률 업데이트
         function updatePlayerStats() {
             if (!isAdmin()) {
                 showToast('관리자만 개인 기록을 수정할 수 있습니다.');
@@ -1136,7 +1126,7 @@
         }
 
         // ==========================================
-        // 5. 전술 게시판 (인원 추가/제거 + 전술 프리셋)
+        // 5. 전술 게시판
         // ==========================================
         function getAllTactics() {
             return [...DEFAULT_TACTICS, ...appState.customTactics];
@@ -1642,7 +1632,8 @@
                         </div>
                     </div>
                 `).join('');
-                // 개인별 성공률 리스트 렌더링 (졸업생은 본인만 조회 가능, 관리자도 열람 불가)
+
+                // 개인별 성공률 리스트 렌더링
                 const adminUser = isAdmin();
                 const editBox = document.getElementById('individual-edit-box');
                 if (editBox) {
@@ -1796,9 +1787,19 @@
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // 환경 변수에서 실시간 팀 공유 저장소 초기화
+        // 연결된 이산고 피구부(esan-dodgeball) Firebase 프로젝트 설정으로 실시간 팀 공유 저장소 초기화
         const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'esan-dodgeball-team';
-        const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : null;
+        const rawConfig = typeof __firebase_config !== 'undefined' && __firebase_config
+            ? __firebase_config
+            : {
+                apiKey: "AIzaSyCGVbxqCAovENK3F-G6yfFOfDgS7qcA6iY",
+                authDomain: "esan-dodgeball.firebaseapp.com",
+                projectId: "esan-dodgeball",
+                storageBucket: "esan-dodgeball.firebasestorage.app",
+                messagingSenderId: "1035919693504",
+                appId: "1:1035919693504:web:029325d91b391054dcff25",
+                measurementId: "G-2TMLMRPZMK"
+            };
 
         if (rawConfig) {
             try {
@@ -1811,7 +1812,6 @@
                 let activeUser = null;
                 let unsubscribeSnapshot = null;
 
-                // 공유 가능한 팀 상태 직렬화 (각 기기별 임시 선택/세션 제외)
                 function buildShareablePayload(stateObj) {
                     return {
                         users: Array.isArray(stateObj.users) ? stateObj.users : [],
